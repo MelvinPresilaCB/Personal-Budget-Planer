@@ -6,17 +6,11 @@
 
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/) [![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/) [![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/) [![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
 
-[![CI](https://github.com/mortennordbye/headroom/actions/workflows/build.yml/badge.svg)](https://github.com/mortennordbye/headroom/actions/workflows/build.yml) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/mortennordbye/headroom/badge)](https://scorecard.dev/viewer/?uri=github.com/mortennordbye/headroom)
+[![CI](https://github.com/MelvinPresilaCB/Personal-Budget-Planer/actions/workflows/build.yml/badge.svg)](https://github.com/MelvinPresilaCB/Personal-Budget-Planer/actions/workflows/build.yml) [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/MelvinPresilaCB/Personal-Budget-Planer/badge)](https://scorecard.dev/viewer/?uri=github.com/MelvinPresilaCB/Personal-Budget-Planer)
 
-[![License](https://img.shields.io/github/license/mortennordbye/headroom?style=flat-square)](LICENSE) [![Last Commit](https://img.shields.io/github/last-commit/mortennordbye/headroom?style=flat-square)](https://github.com/mortennordbye/headroom/commits/main) [![Issues](https://img.shields.io/github/issues/mortennordbye/headroom?style=flat-square)](https://github.com/mortennordbye/headroom/issues) [![Stars](https://img.shields.io/github/stars/mortennordbye/headroom?style=flat-square)](https://github.com/mortennordbye/headroom/stargazers)
+[![License](https://img.shields.io/github/license/MelvinPresilaCB/Personal-Budget-Planer?style=flat-square)](LICENSE) [![Last Commit](https://img.shields.io/github/last-commit/MelvinPresilaCB/Personal-Budget-Planer?style=flat-square)](https://github.com/MelvinPresilaCB/Personal-Budget-Planer/commits/main) [![Issues](https://img.shields.io/github/issues/MelvinPresilaCB/Personal-Budget-Planer?style=flat-square)](https://github.com/MelvinPresilaCB/Personal-Budget-Planer/issues) [![Stars](https://img.shields.io/github/stars/MelvinPresilaCB/Personal-Budget-Planer?style=flat-square)](https://github.com/MelvinPresilaCB/Personal-Budget-Planer/stargazers)
 
-A self-hosted personal finance tracker. Track monthly budgets, manage assets and investments, model housing loans, and get smart spending recommendations. All data is stored server-side in a SQLite database via Docker — zero browser storage. Norwegian is natively supported.
-
-| Dashboard | Budget |
-|-----------|--------|
-| ![Dashboard](screenshots/dashboard.png) | ![Budget](screenshots/budget.png) |
-
-![Net worth](screenshots/assets.png)
+A self-hosted personal finance tracker. Track monthly budgets, manage assets and investments, model housing loans, and get smart spending recommendations. All data is stored server-side in a SQLite database via Docker — zero browser storage. Designed for India with INR currency.
 
 </div>
 
@@ -24,7 +18,7 @@ A self-hosted personal finance tracker. Track monthly budgets, manage assets and
 
 Track monthly budgets with variable-income support, fixed expenses, a daily transaction log, and a spend/invest split that adapts automatically to your income history. The dashboard gives a live view of total equity, budget health, asset allocation, and a running net worth chart.
 
-Assets covers your investment portfolio, property equity, crypto, and cash reserves with tax-aware calculations and a 15-year growth projection. The loan calculator handles first-time buyer, homeowner, and buy-and-sell scenarios with full amortization schedules and tax benefit calculations. Supports NOK, USD, or any custom currency, and ships with full Norwegian and English translations.
+Assets covers your investment portfolio, property equity, crypto, and cash reserves with tax-aware calculations and a 15-year growth projection. The loan calculator handles first-time buyer, homeowner, and buy-and-sell scenarios with full amortization schedules and tax benefit calculations. Supports INR as the default currency with a complete English interface.
 
 ## Run it on your laptop
 
@@ -43,14 +37,14 @@ docker run -d \
   -p 127.0.0.1:8080:3001 \
   -v headroom_data:/data \
   --restart unless-stopped \
-  ghcr.io/mortennordbye/headroom:latest
+  ghcr.io/MelvinPresilaCB/Personal-Budget-Planer:latest
 ```
 
 **Option B — build from source** (if you want to modify it; also needs [Make](https://www.gnu.org/software/make/)):
 
 ```bash
-git clone https://github.com/mortennordbye/headroom.git
-cd headroom
+git clone https://github.com/MelvinPresilaCB/Personal-Budget-Planer.git
+cd Personal-Budget-Planer
 make build
 ```
 
@@ -68,14 +62,14 @@ New versions never touch your data — it's in the `headroom_data` volume, separ
 **Option A — pre-built image:**
 
 ```bash
-docker pull ghcr.io/mortennordbye/headroom:latest   # get the new version
+docker pull ghcr.io/MelvinPresilaCB/Personal-Budget-Planer:latest   # get the new version
 docker rm -f headroom                                # remove the old container (NOT the volume)
 docker run -d \
   --name headroom \
   -p 127.0.0.1:8080:3001 \
   -v headroom_data:/data \
   --restart unless-stopped \
-  ghcr.io/mortennordbye/headroom:latest              # start the new one, same volume
+  ghcr.io/MelvinPresilaCB/Personal-Budget-Planer:latest              # start the new one, same volume
 ```
 
 **Option B — from source:**
@@ -89,7 +83,7 @@ Because you re-attach the same `-v headroom_data:/data` volume (Option A) or reu
 
 > **Tip:** before a big update, it costs nothing to take a snapshot first — `make backup`, or **Settings → Export** in the app (see [Data persistence](#data-persistence)).
 
-> **Pinning to a specific version (and rolling back).** `:latest` always moves to the newest build. Every CI build is *also* published under an **immutable `sha-<short-commit>` tag** — e.g. `ghcr.io/mortennordbye/headroom:sha-0112d73`. Pin to one for a reproducible deploy, and if an update misbehaves just start the previous `sha-` tag again (same volume, your data is untouched): swap `:latest` for `:sha-<short>` in the `docker run`/`docker pull` commands above. Browse the available tags on the [package page](https://github.com/mortennordbye/headroom/pkgs/container/headroom).
+> **Pinning to a specific version (and rolling back).** `:latest` always moves to the newest build. Every CI build is *also* published under an **immutable `sha-<short-commit>` tag** — e.g. `ghcr.io/MelvinPresilaCB/Personal-Budget-Planer:sha-0112d73`. Pin to one for a reproducible deploy, and if an update misbehaves just start the previous `sha-` tag again (same volume, your data is untouched): swap `:latest` for `:sha-<short>` in the `docker run`/`docker pull` commands above. Browse the available tags on the [package page](https://github.com/MelvinPresilaCB/Personal-Budget-Planer/pkgs/container/headroom).
 
 > **Browser shows an old version after updating?** The app is a PWA and caches itself. Accept the "new version available" prompt, or hard-reload (Cmd/Ctrl+Shift+R). Your data is unaffected — this is only the UI cache.
 
@@ -269,11 +263,11 @@ headroom
 
 ### ⭐ Star this repo if you find it useful ⭐
 
-<a href="https://www.star-history.com/#mortennordbye/headroom&Date">
+<a href="https://www.star-history.com/#MelvinPresilaCB/Personal-Budget-Planer&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=mortennordbye/headroom&type=Date&theme=dark" />
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=mortennordbye/headroom&type=Date" />
-    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=mortennordbye/headroom&type=Date" width="600" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=MelvinPresilaCB/Personal-Budget-Planer&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=MelvinPresilaCB/Personal-Budget-Planer&type=Date" />
+    <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=MelvinPresilaCB/Personal-Budget-Planer&type=Date" width="600" />
   </picture>
 </a>
 
