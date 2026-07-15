@@ -1,0 +1,266 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", "SF Mono", "Fira Code", "Fira Mono", ui-monospace, monospace;
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+/*
+ * "Dark old-money" theme tokens.
+ *
+ * Canonical palette lives in the --bg / --forest / --brass / … names below.
+ * The legacy names (--bg-page, --accent, --positive, …) are kept as aliases so
+ * every existing component re-themes through the cascade without edits. Color
+ * always carries meaning — see role notes inline; never assign a hue decoratively.
+ */
+:root {
+  /* Dark-only theme: tell the UA so native controls (select popups, number
+     spinners, month/date pickers, autofill, scrollbars) render dark to match. */
+  color-scheme: dark;
+
+  /* ── Canonical palette ─────────────────────────── */
+  --bg: #0E100D;
+  --bg-2: #141712;
+  --bg-3: #191D16;
+  --rule: #262A20;
+
+  --text: #ECE7D8;
+  --text-soft: #9A9C8C;
+  /* Lightened from #5F6555 (~3.2:1) to meet WCAG 4.5:1 for small text — it's
+     used pervasively for 10–12px captions/labels via --text-3. */
+  --text-dim: #767C6B;
+
+  --forest: #1F5A42;        /* large fills, chart areas */
+  --forest-light: #7FCBA0;  /* strokes, small accents, positive values */
+  --forest-dim: #123626;
+  --teal: #3F7373;          /* fixed / structural category */
+  --slate: #5B7280;         /* cash / subscription category */
+  --brass: #C9A24A;         /* headline totals, active nav, warnings — never decorative */
+  --brass-dim: #8C7A45;
+  --rust: #B5533A;          /* debt, negative values, risk */
+  --rust-dim: #9c4632;      /* darker rust for danger-button hover (matches --forest-dim pattern) */
+
+  /* ── Legacy aliases (map old names → old-money palette) ── */
+  --bg-page: var(--bg);
+  --bg-card: var(--bg-2);
+  --bg-raised: var(--bg-3);
+  --bg-elev: #1F241B;
+  --border: var(--rule);
+  --border-strong: var(--brass-dim);
+
+  --text-1: var(--text);
+  --text-2: var(--text-soft);
+  --text-3: var(--text-dim);
+
+  --positive: var(--forest-light);
+  --negative: var(--rust);
+  --warning: var(--brass);
+  --accent: var(--forest-light);  /* general interactive accent; active nav uses --brass explicitly */
+  --violet: var(--teal);          /* structural / future marker */
+  --pink: var(--slate);
+  --emerald: var(--forest-light);
+
+  --positive-bg: color-mix(in srgb, var(--positive) 14%, transparent);
+  --negative-bg: color-mix(in srgb, var(--negative) 14%, transparent);
+  --warning-bg: color-mix(in srgb, var(--warning) 14%, transparent);
+  --accent-bg: color-mix(in srgb, var(--accent) 14%, transparent);
+  --violet-bg: color-mix(in srgb, var(--violet) 14%, transparent);
+  --pink-bg: color-mix(in srgb, var(--pink) 14%, transparent);
+
+  /* Neutral white-tint surface overlays (raised rows, inputs, hover). Numbered
+     by increasing opacity; kept as tokens so the levels don't drift. Dark-only
+     theme, so a single white-alpha value per level is correct. */
+  --surface-1: rgba(255,255,255,0.025);
+  --surface-2: rgba(255,255,255,0.03);
+  --surface-3: rgba(255,255,255,0.04);
+  --surface-4: rgba(255,255,255,0.05);
+  --surface-5: rgba(255,255,255,0.06);
+
+  /* Chart roles — max ~4 hues + neutral "Annet"; group the rest, never add a 5th color. */
+  --chart-1: var(--forest);
+  --chart-2: var(--teal);
+  --chart-3: var(--slate);
+  --chart-4: var(--rust);
+  --chart-5: var(--forest-light);
+  --chart-6: var(--text-dim);
+
+  /* No radius > 8px in the old-money theme. */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* Flat fill only — no gradients, no glow (old-money theme). */
+  background: var(--bg);
+  /* dvh, not vh: 100vh counts the mobile URL bar and clips content under the
+     bottom nav. dvh tracks the actual visible viewport. */
+  min-height: 100dvh;
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11", "tnum";
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.4;
+  /* Standalone/PWA feel: no rubber-band bounce revealing the page edge, no grey
+     tap-flash box, no long-press selection of chrome. */
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* Text content stays selectable — only chrome/controls opt out of selection. */
+input,
+textarea,
+[contenteditable],
+[data-selectable] {
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
+/* iOS Safari force-zooms the viewport when focusing a form control whose
+   font-size is < 16px — that's the jarring shift when the keyboard opens.
+   Floor every control at 16px below the `sm` breakpoint. The `:not()` clauses
+   push each selector's specificity above Tailwind's arbitrary `text-[…]`
+   utilities (a single class), so this reliably overrides the components'
+   compact 13–15px sizes on phones while desktop (≥640px) keeps them. */
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select:not(:disabled),
+  textarea:not(:disabled) {
+    font-size: 16px;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--rule);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--brass-dim);
+}
+
+/* Hide scrollbar but keep scrolling. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.animate-sheet-rise {
+  animation: sheet-rise 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+/* Loading placeholder pulse. The global reduced-motion block above neutralizes
+   the animation, leaving a static block. */
+.animate-skeleton {
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--forest-light) 26%, transparent);
+  color: var(--text-1);
+}
+
+/* Onboarding spotlight. The huge box-shadow spread paints a viewport-wide dim
+   AROUND the highlighted section while a brass inset ring frames it — no rect
+   math, so it tracks the element through scroll/resize. Raised above app chrome
+   (header z-20, bottom nav z-40) but below the tour's click-blocker (z-58) and
+   coach panel (z-60). */
+.tour-highlight {
+  position: relative;
+  z-index: 56;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 0 0 2px var(--brass), 0 0 0 9999px rgba(0, 0, 0, 0.66);
+  transition: box-shadow 0.25s ease;
+}
+
+:focus-visible {
+  outline: 1px solid var(--forest-light);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: the app is dark-on-dark with sticky chrome, so a raw print is unusable.
+   Remap the core surface/text tokens to a light theme (the aliases cascade, so
+   components re-theme without edits), drop the fixed header + bottom nav +
+   toasts, and let content flow full-width. Chart hues stay legible on white. */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --bg-2: #ffffff;
+    --bg-3: #ffffff;
+    --bg-elev: #ffffff;
+    --rule: #d4d4d4;
+    --text: #111111;
+    --text-soft: #444444;
+    --text-dim: #666666;
+    --border-strong: #999999;
+  }
+  body {
+    background: #ffffff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* App chrome: top header, mobile bottom nav, the "More" sheet / dialogs, and
+     any fixed-position toast (update prompt, undo). */
+  header,
+  nav,
+  [role="dialog"],
+  .fixed {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}
